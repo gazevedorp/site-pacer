@@ -234,6 +234,28 @@ type AlertasRow = {
   updated_at: string;
 };
 
+type UnidadesMatriculaRow = {
+  id: string;
+  nome: string;
+  url_evo: string;
+  ordem: number;
+  ativo: boolean;
+  unidade_id: string | null;
+  criado_em: string;
+  atualizado_em: string;
+  excluido_em: string | null;
+};
+
+type UnidadesMatriculaRelationships = [
+  {
+    foreignKeyName: "unidades_matricula_unidade_id_fkey";
+    columns: ["unidade_id"];
+    isOneToOne: false;
+    referencedRelation: "unidades";
+    referencedColumns: ["id"];
+  },
+];
+
 type ContatosRow = {
   id: string;
   name: string;
@@ -369,6 +391,22 @@ export type Database = {
           updated_at?: string;
         }
       >;
+      unidades_matricula: TableDef<
+        UnidadesMatriculaRow,
+        Omit<UnidadesMatriculaRow, "id" | "criado_em" | "atualizado_em"> & {
+          id?: string;
+          criado_em?: string;
+          atualizado_em?: string;
+        },
+        Partial<
+          Omit<UnidadesMatriculaRow, "id" | "criado_em" | "atualizado_em"> & {
+            id?: string;
+            criado_em?: string;
+            atualizado_em?: string;
+          }
+        >,
+        UnidadesMatriculaRelationships
+      >;
       contatos: TableDef<
         ContatosRow,
         Omit<ContatosRow, "id" | "created_at" | "status"> & {
@@ -401,3 +439,4 @@ export type PersonalRow = PersonaisRow;
 export type FaqRow = FaqsRow;
 export type GaleriaFotoRow = GaleriaFotosRow;
 export type AlertaRow = AlertasRow;
+export type UnidadeMatriculaRow = UnidadesMatriculaRow;

@@ -21,6 +21,7 @@ const CareersPage        = lazy(() => import("@/pages/CareersPage"));
 const ContactPage        = lazy(() => import("@/pages/ContactPage"));
 const FAQPage            = lazy(() => import("@/pages/FAQPage"));
 const AppPage            = lazy(() => import("@/pages/AppPage"));
+const StudentAreaPage    = lazy(() => import("@/pages/StudentAreaPage"));
 const NotFoundPage       = lazy(() => import("@/pages/NotFoundPage"));
 
 // ─── Scroll-to-top on route change (Lenis-aware) ─────────────────────────────
@@ -65,6 +66,7 @@ function AppRoutes() {
           <Route path="/contato"             element={wrap(ContactPage)} />
           <Route path="/faq"                  element={wrap(FAQPage)} />
           <Route path="/app"                  element={wrap(AppPage)} />
+          <Route path="/area-do-aluno"        element={wrap(StudentAreaPage)} />
           <Route path="*"                     element={wrap(NotFoundPage)} />
         </Route>
       </Routes>
