@@ -111,6 +111,14 @@ export interface Alerta {
   imagemUrl: string;
 }
 
+/** Unidade elegível para matrícula EVO na Área do aluno. `urlEvo` é o texto gravado, sem decode. */
+export interface UnidadeMatricula {
+  id: string;
+  nome: string;
+  urlEvo: string;
+  ordem: number;
+}
+
 export interface CmsQueryState<T> {
   data: T;
   isLoading: boolean;
