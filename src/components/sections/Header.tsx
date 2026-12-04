@@ -82,9 +82,9 @@ export function Header() {
         </nav>
 
         <div className="hidden items-center gap-3 lg:flex">
-          {/* <Button variant="ghost" size="sm">
-            Área do aluno
-          </Button> */}
+          <Button variant="ghost" size="sm" asChild>
+            <Link to="/area-do-aluno">Área do aluno</Link>
+          </Button>
           <a
             href={`https://wa.me/${CENTRAL_WHATSAPP}`}
             target="_blank"
@@ -154,9 +154,11 @@ export function Header() {
                 />
               ))}
               <div className="mt-3 flex flex-col gap-2">
-                {/* <Button variant="outline" size="sm">
-                  Área do aluno
-                </Button> */}
+                <Button variant="outline" size="sm" asChild>
+                  <Link to="/area-do-aluno" onClick={() => setIsOpen(false)}>
+                    Área do aluno
+                  </Link>
+                </Button>
                 <a
                   href={`https://wa.me/${CENTRAL_WHATSAPP}`}
                   target="_blank"
