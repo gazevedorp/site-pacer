@@ -62,7 +62,7 @@ export function StudentAreaMatricula() {
                 onChange={(event) => setSelectedId(event.target.value)}
                 className={selectClass}
                 aria-required="true"
-                aria-describedby="unidade-matricula-ajuda"
+                aria-describedby={selected ? "unidade-matricula-ajuda" : undefined}
               >
                 <option value="">Selecione a unidade</option>
                 {unidades.map((unidade) => (
@@ -77,14 +77,14 @@ export function StudentAreaMatricula() {
               />
             </div>
 
-            <p
-              id="unidade-matricula-ajuda"
-              className="text-center text-sm text-muted-foreground"
-            >
-              {selected
-                ? `A matrícula de ${selected.nome} abre em uma nova aba.`
-                : "Escolha a unidade para liberar o botão de matrícula."}
-            </p>
+            {selected ? (
+              <p
+                id="unidade-matricula-ajuda"
+                className="text-center text-sm text-muted-foreground"
+              >
+                A matrícula de {selected.nome} abre em uma nova aba.
+              </p>
+            ) : null}
 
             {selected ? (
               <a
@@ -103,7 +103,6 @@ export function StudentAreaMatricula() {
                 type="button"
                 disabled
                 aria-disabled="true"
-                aria-describedby="unidade-matricula-ajuda"
                 className={cn(buttonVariants({ size: "lg" }), "min-h-11 w-full")}
               >
                 Faça sua matrícula
