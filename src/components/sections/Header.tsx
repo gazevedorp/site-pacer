@@ -2,7 +2,7 @@ import { useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { Menu, X } from "lucide-react";
-import { Link, NavLink, useLocation } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { CENTRAL_WHATSAPP } from "@/lib/whatsapp";
@@ -52,8 +52,6 @@ function NavItem({
 export function Header() {
   const [isOpen, setIsOpen] = useState(false);
   const reduced = useReducedMotion();
-  const { pathname } = useLocation();
-  const areaDoAlunoAtiva = pathname === "/area-do-aluno";
 
   return (
     <motion.header
@@ -68,10 +66,7 @@ export function Header() {
         </Link>
 
         {/* Desktop Nav */}
-        <nav
-          aria-label="Navegação principal"
-          className="hidden items-center gap-x-3 xl:gap-x-6 2xl:gap-x-8 lg:flex"
-        >
+        <nav aria-label="Navegação principal" className="hidden items-center gap-8 lg:flex">
           {navLinks.map((link) => (
             <NavItem
               key={link.label}
@@ -86,23 +81,10 @@ export function Header() {
           ))}
         </nav>
 
-        <div className="hidden shrink-0 items-center gap-3 lg:flex">
-          <Button
-            variant="ghost"
-            size="sm"
-            asChild
-            className={cn(
-              "shrink-0",
-              areaDoAlunoAtiva && "bg-primary text-primary-foreground"
-            )}
-          >
-            <Link
-              to="/area-do-aluno"
-              aria-current={areaDoAlunoAtiva ? "page" : undefined}
-            >
-              Área do aluno
-            </Link>
-          </Button>
+        <div className="hidden items-center gap-3 lg:flex">
+          {/* <Button variant="ghost" size="sm">
+            Área do aluno
+          </Button> */}
           <a
             href={`https://wa.me/${CENTRAL_WHATSAPP}`}
             target="_blank"
@@ -172,29 +154,15 @@ export function Header() {
                 />
               ))}
               <div className="mt-3 flex flex-col gap-2">
-                <Button
-                  variant={areaDoAlunoAtiva ? "default" : "outline"}
-                  size="sm"
-                  asChild
-                  className="w-full"
-                >
-                  <Link
-                    to="/area-do-aluno"
-                    onClick={() => setIsOpen(false)}
-                    aria-current={areaDoAlunoAtiva ? "page" : undefined}
-                  >
-                    Área do aluno
-                  </Link>
-                </Button>
+                {/* <Button variant="outline" size="sm">
+                  Área do aluno
+                </Button> */}
                 <a
                   href={`https://wa.me/${CENTRAL_WHATSAPP}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full"
                 >
-                  <Button size="sm" className="w-full">
-                    #pacernoseuritmo
-                  </Button>
+                  <Button size="sm">#pacernoseuritmo</Button>
                 </a>
               </div>
             </nav>

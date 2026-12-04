@@ -8,6 +8,7 @@ export default function StudentAreaPage() {
     description:
       "Escolha a unidade Pacer em que você quer treinar e faça sua matrícula.",
     canonical: "/area-do-aluno",
+    noIndex: true,
   });
 
   return (
