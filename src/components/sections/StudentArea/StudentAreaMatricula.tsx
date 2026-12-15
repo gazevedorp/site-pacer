@@ -5,8 +5,10 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { CmsEmpty, CmsLoading } from "@/components/shared/CmsStates";
 import { useUnidadesMatricula } from "@/hooks/cms/useUnidadesMatricula";
 import { trackMatriculaClick, trackSelectUnidade } from "@/lib/analytics/dataLayer";
-import { appendOriginQuery, resolveOrigin } from "@/lib/attribution/origin";
+import { appendMatriculaQuery, resolveOrigin } from "@/lib/attribution/origin";
+import { ensureVisitorId, readFbc, readFbp, readVisitorId } from "@/lib/attribution/visitorCookies";
 import { filialNumeroFromUrlEvo, parseUnidadeParam } from "@/lib/evo/filialNumero";
+import { createId } from "@/lib/randomId";
 import { cn } from "@/lib/utils";
 
 const selectClass =
@@ -19,6 +21,8 @@ export function StudentAreaMatricula() {
   const [trackedParam, setTrackedParam] = useState(unidadeParam);
   const [manualId, setManualId] = useState<string | null>(null);
   const reportedUrlKey = useRef<string | null>(null);
+  const gesture = useRef<{ id: string; fired: boolean } | null>(null);
+  const gestureUnitId = useRef<string | null>(null);
 
   if (trackedParam !== unidadeParam) {
     setTrackedParam(unidadeParam);
@@ -35,6 +39,47 @@ export function StudentAreaMatricula() {
     manualId === null
       ? selectedFromUrl
       : (unidades.find((unidade) => unidade.id === manualId) ?? null);
+
+  const selectedUnitId = selected?.id ?? null;
+  if (gestureUnitId.current !== selectedUnitId) {
+    gestureUnitId.current = selectedUnitId;
+    gesture.current = null;
+  }
+
+  function hrefFor(mid: string | undefined, ensureVisitor: boolean): string {
+    if (!selected) return "";
+    return appendMatriculaQuery(selected.urlEvo, resolveOrigin(search), {
+      pvid: ensureVisitor ? ensureVisitorId() : readVisitorId(),
+      mid,
+      fbc: readFbc(),
+      fbp: readFbp(),
+    });
+  }
+
+  function prepareMatricula(anchor: HTMLAnchorElement): void {
+    const current = gesture.current;
+    if (current && !current.fired) {
+      anchor.href = hrefFor(current.id, true);
+      return;
+    }
+    const id = createId();
+    gesture.current = { id, fired: false };
+    anchor.href = hrefFor(id, true);
+  }
+
+  function commitMatricula(anchor: HTMLAnchorElement): void {
+    if (!selected) return;
+    const current = gesture.current;
+    if (current?.fired && anchor.href.includes(`mid=${encodeURIComponent(current.id)}`)) return;
+    const id = current && !current.fired ? current.id : createId();
+    gesture.current = { id, fired: true };
+    anchor.href = hrefFor(id, true);
+    trackMatriculaClick({
+      unidade_nome: selected.nome,
+      unidade_id: filialNumeroFromUrlEvo(selected.urlEvo),
+      event_id: id,
+    });
+  }
 
   const urlUnidadeId = selectedFromUrl?.id ?? null;
   const urlUnidadeNome = selectedFromUrl?.nome ?? null;
@@ -138,16 +183,30 @@ export function StudentAreaMatricula() {
 
             {selected ? (
               <a
-                href={appendOriginQuery(selected.urlEvo, resolveOrigin(search))}
+                href={hrefFor(undefined, false)}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-describedby="unidade-matricula-ajuda"
                 className={cn(buttonVariants({ size: "lg" }), "min-h-11 w-full")}
-                onClick={() => {
-                  trackMatriculaClick({
-                    unidade_nome: selected.nome,
-                    unidade_id: filialNumeroFromUrlEvo(selected.urlEvo),
-                  });
+                onPointerDown={(event) => {
+                  if (event.button > 2) return;
+                  prepareMatricula(event.currentTarget);
+                }}
+                onKeyDown={(event) => {
+                  if (event.key !== "Enter" || event.repeat) return;
+                  if (gesture.current?.fired) gesture.current = null;
+                  commitMatricula(event.currentTarget);
+                }}
+                onClick={(event) => {
+                  if (event.button !== 0) return;
+                  commitMatricula(event.currentTarget);
+                }}
+                onAuxClick={(event) => {
+                  if (event.button !== 1) return;
+                  commitMatricula(event.currentTarget);
+                }}
+                onContextMenu={(event) => {
+                  commitMatricula(event.currentTarget);
                 }}
               >
                 Faça sua matrícula

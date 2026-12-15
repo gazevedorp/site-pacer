@@ -2,7 +2,8 @@
  * Origem do visitante (Área do Aluno e o restante do site).
  *
  * utm_* formam um bloco: se qualquer um chega, o bloco inteiro é trocado.
- * gclid, fbclid e ref ficam cada um no seu campo e só mudam quando essa chave chega de novo.
+ * gclid, gbraid, wbraid, fbclid e ref ficam cada um no seu campo e só mudam quando essa chave chega de novo.
+ * gbraid e wbraid seguem o mesmo caminho do gclid: no iPhone o clique do Google chega sem gclid.
  * Visita direta não apaga o que ainda está dentro de 90 dias.
  * Cookie first-party `pacer_origem`, com o mesmo JSON no localStorage.
  * Domain=.paceracademia.com.br só nesse host, para preview e localhost continuarem com cookie do host.
@@ -23,7 +24,7 @@ export const UTM_KEYS = [
   "utm_term",
 ] as const;
 
-export const CLICK_KEYS = ["gclid", "fbclid", "ref"] as const;
+export const CLICK_KEYS = ["gclid", "gbraid", "wbraid", "fbclid", "ref"] as const;
 
 export const ORIGIN_KEYS = [...UTM_KEYS, ...CLICK_KEYS] as const;
 
@@ -43,10 +44,7 @@ export type ClickEntry = {
 
 export type OriginRecord = {
   utm?: UtmEntry;
-  gclid?: ClickEntry;
-  fbclid?: ClickEntry;
-  ref?: ClickEntry;
-};
+} & Partial<Record<ClickKey, ClickEntry>>;
 
 export type FlatOrigin = Partial<Record<OriginKey, string>>;
 
@@ -77,15 +75,14 @@ export function isEmptyOrigin(record: OriginRecord): boolean {
 
 export function mergeRecords(primary: OriginRecord, reserve: OriginRecord): OriginRecord {
   const utm = newerEntry(primary.utm, reserve.utm);
-  const gclid = newerEntry(primary.gclid, reserve.gclid);
-  const fbclid = newerEntry(primary.fbclid, reserve.fbclid);
-  const ref = newerEntry(primary.ref, reserve.ref);
-  return {
+  const next: OriginRecord = {
     ...(utm ? { utm } : {}),
-    ...(gclid ? { gclid } : {}),
-    ...(fbclid ? { fbclid } : {}),
-    ...(ref ? { ref } : {}),
   };
+  for (const key of CLICK_KEYS) {
+    const entry = newerEntry(primary[key], reserve[key]);
+    if (entry) next[key] = entry;
+  }
+  return next;
 }
 
 export function pruneOrigin(record: OriginRecord, now: number): OriginRecord {
@@ -133,10 +130,7 @@ export function serializeOrigin(record: OriginRecord): string {
   const payload: {
     v: 1;
     utm?: UtmEntry;
-    gclid?: ClickEntry;
-    fbclid?: ClickEntry;
-    ref?: ClickEntry;
-  } = { v: 1 };
+  } & Partial<Record<ClickKey, ClickEntry>> = { v: 1 };
 
   if (record.utm) {
     const values = pickUtm(record.utm.values);
@@ -175,6 +169,11 @@ export function parseOriginJson(raw: string): OriginRecord | null {
   return record;
 }
 
+const MATRICULA_EXTRA_KEYS = ["pvid", "mid", "fbc", "fbp"] as const;
+
+export type MatriculaExtraKey = (typeof MATRICULA_EXTRA_KEYS)[number];
+export type MatriculaExtra = Partial<Record<MatriculaExtraKey, string | null | undefined>>;
+
 /**
  * Acrescenta a query da origem sem decodificar nem re-encodar `url`.
  * O caminho gravado (%5BBAR%5D, %5BEQUAL%5D, %5BPLUS%5D) permanece igual.
@@ -186,9 +185,25 @@ export function appendOriginQuery(url: string, origin: FlatOrigin): string {
     if (!value) continue;
     parts.push(`${encodeURIComponent(key)}=${encodeURIComponent(value)}`);
   }
-  if (parts.length === 0) return url;
+  return appendRawQuery(url, parts.join("&"));
+}
 
-  const query = parts.join("&");
+/**
+ * Origem (gclid, gbraid, wbraid, fbclid, ref, utm) e, quando houver valor,
+ * pvid, mid, fbc e fbp. Valor vazio não entra na query — fbp ausente fica de fora.
+ */
+export function appendMatriculaQuery(url: string, origin: FlatOrigin, extra: MatriculaExtra): string {
+  const parts: string[] = [];
+  for (const key of MATRICULA_EXTRA_KEYS) {
+    const value = extra[key];
+    if (typeof value !== "string" || value.length === 0) continue;
+    parts.push(`${encodeURIComponent(key)}=${encodeURIComponent(value)}`);
+  }
+  return appendRawQuery(appendOriginQuery(url, origin), parts.join("&"));
+}
+
+function appendRawQuery(url: string, query: string): string {
+  if (!query) return url;
   const hashIndex = url.indexOf("#");
   const before = hashIndex === -1 ? url : url.slice(0, hashIndex);
   const hash = hashIndex === -1 ? "" : url.slice(hashIndex);
@@ -201,6 +216,11 @@ export function appendOriginQuery(url: string, origin: FlatOrigin): string {
 
 export function resolveOrigin(search: string, now = Date.now()): FlatOrigin {
   return flatOrigin(nextOrigin(readMerged(), search, now));
+}
+
+export function clickParamFromSearch(search: string, key: ClickKey): string | null {
+  const params = new URLSearchParams(stripSearch(search));
+  return cleanParam(params.get(key));
 }
 
 export function captureOrigin(search: string, now = Date.now()): void {
