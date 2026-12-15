@@ -1,25 +1,17 @@
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { motion } from "framer-motion";
 import { Link, useLocation } from "react-router-dom";
+import { getConsent, subscribeConsent } from "@/lib/attribution/consent";
 
 export function AppFloat() {
   const { pathname } = useLocation();
-  const [sm, setSm] = useState(false);
+  const consent = useSyncExternalStore(subscribeConsent, getConsent, () => null);
 
-  useEffect(() => {
-    const query = window.matchMedia("(min-width: 640px)");
-    const apply = () => setSm(query.matches);
-    apply();
-    query.addEventListener("change", apply);
-    return () => query.removeEventListener("change", apply);
-  }, []);
-
-  if (pathname === "/app") return null;
+  if (pathname === "/app" || consent === null) return null;
 
   return (
     <motion.div
-      className="fixed right-3 z-50 flex items-start gap-2 sm:right-4"
-      style={{ bottom: `calc(var(--cookie-notice-height, 0px) + ${sm ? "1rem" : "0.75rem"})` }}
+      className="fixed bottom-3 right-3 z-50 flex items-start gap-2 sm:bottom-4 sm:right-4"
       initial={{ scale: 0, opacity: 0 }}
       animate={{ scale: 1, opacity: 1 }}
       transition={{ delay: 1, duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
