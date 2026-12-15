@@ -1,17 +1,35 @@
-import { useSyncExternalStore } from "react";
+import { useLayoutEffect, useRef, useSyncExternalStore } from "react";
 import { useLocation } from "react-router-dom";
 import { getConsent, publishConsent, subscribeConsent, writeConsent } from "@/lib/attribution/consent";
 import { captureOrigin, discardOrigin } from "@/lib/attribution/origin";
 import { clearVisitorCookies, syncVisitorCookies } from "@/lib/attribution/visitorCookies";
-import { cn } from "@/lib/utils";
 
 /**
- * Faixa fixa embaixo. A direita fica livre para o botão "Baixe nosso app!"
- * (ícone no celular; ícone e o texto no desktop). Em /app esse botão não existe.
+ * Faixa na largura toda. A altura vai para `--cookie-notice-height`,
+ * e o botão do app sobe para não cobrir o aviso nem ser coberto.
  */
 export function CookieNotice() {
   const choice = useSyncExternalStore(subscribeConsent, getConsent, () => null);
-  const { pathname, search } = useLocation();
+  const { search } = useLocation();
+  const barRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const el = barRef.current;
+    if (!el) {
+      document.documentElement.style.removeProperty("--cookie-notice-height");
+      return;
+    }
+    const apply = () => {
+      document.documentElement.style.setProperty("--cookie-notice-height", `${el.offsetHeight}px`);
+    };
+    apply();
+    const observer = new ResizeObserver(apply);
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      document.documentElement.style.removeProperty("--cookie-notice-height");
+    };
+  }, [choice]);
 
   if (choice) return null;
 
@@ -32,25 +50,22 @@ export function CookieNotice() {
 
   return (
     <div
+      ref={barRef}
       data-cookie-notice
       role="dialog"
       aria-label="Aviso de cookies"
-      className={cn(
-        "fixed bottom-0 left-0 z-40 border-t border-primary/40 bg-[#010205] px-4 py-3 shadow-[0_-8px_30px_rgba(0,0,0,0.35)] sm:px-6 sm:py-4",
-        "pb-[max(0.75rem,env(safe-area-inset-bottom))]",
-        pathname === "/app" ? "right-0" : "right-[6.5rem] sm:right-[7rem] md:right-[15rem]",
-      )}
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-primary/40 bg-[#010205] px-3 py-3 shadow-[0_-8px_30px_rgba(0,0,0,0.35)] pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6 sm:py-4"
     >
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="font-display text-sm font-bold leading-snug text-white">
-          Usamos cookies para medir a visita e a matrícula.
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
+        <p className="text-sm leading-relaxed text-white/90">
+          Usamos cookies para melhorar sua experiência de navegação. Você pode aceitar ou recusar o uso de cookies.
         </p>
-        <div className="flex shrink-0 gap-2">
+        <div className="grid w-full grid-cols-2 gap-2 lg:flex lg:w-auto lg:shrink-0">
           <button
             type="button"
             data-cookie-reject
             onClick={reject}
-            className="inline-flex min-h-11 items-center justify-center rounded-xl border border-primary/70 px-4 font-display text-sm font-bold text-primary transition-colors hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-primary/70 px-3 text-sm font-semibold text-primary transition-colors hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:w-auto lg:min-w-32 lg:px-5"
           >
             Recusar
           </button>
@@ -58,7 +73,7 @@ export function CookieNotice() {
             type="button"
             data-cookie-accept
             onClick={accept}
-            className="inline-flex min-h-11 items-center justify-center rounded-xl bg-primary px-4 font-display text-sm font-bold text-black shadow-lg shadow-primary/25 transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-primary px-3 text-sm font-semibold text-black shadow-lg shadow-primary/25 transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:w-auto lg:min-w-32 lg:px-5"
           >
             Aceitar
           </button>
