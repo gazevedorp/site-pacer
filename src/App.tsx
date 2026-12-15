@@ -4,6 +4,7 @@ import { SplashScreen, shouldShowSplash } from "@/components/SplashScreen";
 import { AlertModal } from "@/components/AlertModal";
 import { AppFloat } from "@/components/AppFloat";
 import { Analytics } from "@/components/Analytics";
+import { CaptureOrigin } from "@/components/CaptureOrigin";
 import { PageShell } from "@/components/layout/PageShell";
 import { PageSkeleton } from "@/components/layout/PageSkeleton";
 import { LenisProvider, useLenis } from "@/hooks/useLenis";
@@ -52,6 +53,7 @@ function AppRoutes() {
     <>
       <ScrollToTop />
       <Analytics />
+      <CaptureOrigin />
       <Routes>
         <Route element={<PageShell />}>
           <Route path="/"                    element={wrap(HomePage)} />
