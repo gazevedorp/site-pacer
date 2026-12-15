@@ -1,18 +1,57 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { ChevronDown, ExternalLink } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { CmsEmpty, CmsLoading } from "@/components/shared/CmsStates";
 import { useUnidadesMatricula } from "@/hooks/cms/useUnidadesMatricula";
+import { trackMatriculaClick, trackSelectUnidade } from "@/lib/analytics/dataLayer";
+import { appendOriginQuery, resolveOrigin } from "@/lib/attribution/origin";
+import { filialNumeroFromUrlEvo, parseUnidadeParam } from "@/lib/evo/filialNumero";
 import { cn } from "@/lib/utils";
 
 const selectClass =
   "min-h-11 w-full cursor-pointer appearance-none rounded-xl border border-border bg-white py-3 pl-4 pr-11 text-base text-foreground transition-all duration-200 hover:border-primary/40 focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/25 disabled:cursor-not-allowed disabled:opacity-50";
 
 export function StudentAreaMatricula() {
+  const { search } = useLocation();
   const { data: unidades, isLoading, error, refetch } = useUnidadesMatricula();
-  const [selectedId, setSelectedId] = useState("");
+  const unidadeParam = parseUnidadeParam(new URLSearchParams(search).get("unidade"));
+  const [trackedParam, setTrackedParam] = useState(unidadeParam);
+  const [manualId, setManualId] = useState<string | null>(null);
+  const reportedUrlKey = useRef<string | null>(null);
 
-  const selected = unidades.find((unidade) => unidade.id === selectedId) ?? null;
+  if (trackedParam !== unidadeParam) {
+    setTrackedParam(unidadeParam);
+    setManualId(null);
+  }
+
+  const selectedFromUrl =
+    unidadeParam == null
+      ? null
+      : (unidades.find((unidade) => filialNumeroFromUrlEvo(unidade.urlEvo) === unidadeParam) ??
+        null);
+
+  const selected =
+    manualId === null
+      ? selectedFromUrl
+      : (unidades.find((unidade) => unidade.id === manualId) ?? null);
+
+  const urlUnidadeId = selectedFromUrl?.id ?? null;
+  const urlUnidadeNome = selectedFromUrl?.nome ?? null;
+  const urlFilial = selectedFromUrl ? filialNumeroFromUrlEvo(selectedFromUrl.urlEvo) : null;
+
+  useEffect(() => {
+    if (isLoading || error) return;
+    if (unidadeParam == null || urlUnidadeId == null || urlUnidadeNome == null) return;
+    const key = `${unidadeParam}:${urlUnidadeId}`;
+    if (reportedUrlKey.current === key) return;
+    reportedUrlKey.current = key;
+    trackSelectUnidade({
+      origem: "url",
+      unidade_id: urlFilial,
+      unidade_nome: urlUnidadeNome,
+    });
+  }, [error, isLoading, unidadeParam, urlFilial, urlUnidadeId, urlUnidadeNome]);
 
   return (
     <section
@@ -59,7 +98,18 @@ export function StudentAreaMatricula() {
                 id="unidade-matricula"
                 name="unidade"
                 value={selected ? selected.id : ""}
-                onChange={(event) => setSelectedId(event.target.value)}
+                onChange={(event) => {
+                  const id = event.target.value;
+                  setManualId(id);
+                  if (!id) return;
+                  const unidade = unidades.find((item) => item.id === id);
+                  if (!unidade) return;
+                  trackSelectUnidade({
+                    origem: "select",
+                    unidade_id: filialNumeroFromUrlEvo(unidade.urlEvo),
+                    unidade_nome: unidade.nome,
+                  });
+                }}
                 className={selectClass}
                 aria-required="true"
                 aria-describedby={selected ? "unidade-matricula-ajuda" : undefined}
@@ -88,11 +138,17 @@ export function StudentAreaMatricula() {
 
             {selected ? (
               <a
-                href={selected.urlEvo}
+                href={appendOriginQuery(selected.urlEvo, resolveOrigin(search))}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-describedby="unidade-matricula-ajuda"
                 className={cn(buttonVariants({ size: "lg" }), "min-h-11 w-full")}
+                onClick={() => {
+                  trackMatriculaClick({
+                    unidade_nome: selected.nome,
+                    unidade_id: filialNumeroFromUrlEvo(selected.urlEvo),
+                  });
+                }}
               >
                 Faça sua matrícula
                 <ExternalLink className="h-4 w-4" aria-hidden />

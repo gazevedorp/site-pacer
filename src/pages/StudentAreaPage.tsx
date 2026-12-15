@@ -1,4 +1,6 @@
+import { useEffect } from "react";
 import { useSeoMeta } from "@/hooks/useSeoMeta";
+import { trackViewAreaAluno } from "@/lib/analytics/dataLayer";
 import { StudentAreaBanner } from "@/components/sections/StudentArea/StudentAreaBanner";
 import { StudentAreaMatricula } from "@/components/sections/StudentArea/StudentAreaMatricula";
 
@@ -10,6 +12,10 @@ export default function StudentAreaPage() {
     canonical: "/area-do-aluno",
     noIndex: true,
   });
+
+  useEffect(() => {
+    trackViewAreaAluno();
+  }, []);
 
   return (
     <main>
