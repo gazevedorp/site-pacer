@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useLocation } from "react-router-dom";
 import { ChevronDown, ExternalLink } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { CmsEmpty, CmsLoading } from "@/components/shared/CmsStates";
 import { useUnidadesMatricula } from "@/hooks/cms/useUnidadesMatricula";
 import { trackMatriculaClick, trackSelectUnidade } from "@/lib/analytics/dataLayer";
+import { getConsent, subscribeConsent } from "@/lib/attribution/consent";
 import { appendMatriculaQuery, resolveOrigin } from "@/lib/attribution/origin";
 import { ensureVisitorId, readFbc, readFbp, readVisitorId } from "@/lib/attribution/visitorCookies";
 import { filialNumeroFromUrlEvo, parseUnidadeParam } from "@/lib/evo/filialNumero";
@@ -16,6 +17,7 @@ const selectClass =
 
 export function StudentAreaMatricula() {
   const { search } = useLocation();
+  const consent = useSyncExternalStore(subscribeConsent, getConsent, () => null);
   const { data: unidades, isLoading, error, refetch } = useUnidadesMatricula();
   const unidadeParam = parseUnidadeParam(new URLSearchParams(search).get("unidade"));
   const [trackedParam, setTrackedParam] = useState(unidadeParam);
@@ -48,11 +50,12 @@ export function StudentAreaMatricula() {
 
   function hrefFor(mid: string | undefined, ensureVisitor: boolean): string {
     if (!selected) return "";
-    return appendMatriculaQuery(selected.urlEvo, resolveOrigin(search), {
-      pvid: ensureVisitor ? ensureVisitorId() : readVisitorId(),
+    const allowed = consent === "accepted";
+    return appendMatriculaQuery(selected.urlEvo, allowed ? resolveOrigin(search) : {}, {
+      pvid: allowed ? (ensureVisitor ? ensureVisitorId() : readVisitorId()) : null,
       mid,
-      fbc: readFbc(),
-      fbp: readFbp(),
+      fbc: allowed ? readFbc() : null,
+      fbp: allowed ? readFbp() : null,
     });
   }
 

@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { SplashScreen, shouldShowSplash } from "@/components/SplashScreen";
 import { AlertModal } from "@/components/AlertModal";
 import { AppFloat } from "@/components/AppFloat";
+import { CookieNotice } from "@/components/CookieNotice";
 import { Analytics } from "@/components/Analytics";
 import { CaptureOrigin } from "@/components/CaptureOrigin";
 import { PageShell } from "@/components/layout/PageShell";
@@ -93,6 +94,7 @@ export function App() {
           }}
         >
           <AppFloat />
+          <CookieNotice />
           <AlertModal enabled={!showSplash} />
           <AppRoutes />
         </div>

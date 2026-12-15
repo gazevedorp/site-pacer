@@ -7,6 +7,11 @@
  * Visita direta não apaga o que ainda está dentro de 90 dias.
  * Cookie first-party `pacer_origem`, com o mesmo JSON no localStorage.
  * Domain=.paceracademia.com.br só nesse host, para preview e localhost continuarem com cookie do host.
+ *
+ * Antes do aceite, a origem desta visita fica só em memória. Cookie e localStorage
+ * só são gravados depois. Assim a pessoa pode mudar de página e aceitar em seguida
+ * sem perder o que chegou na URL. Um reload completo, fora da URL original, esquece
+ * essa memória — não há outro lugar permitido para guardá-la antes do aceite.
  */
 
 export const ORIGIN_COOKIE_NAME = "pacer_origem";
@@ -214,8 +219,25 @@ function appendRawQuery(url: string, query: string): string {
   return `${before}${joiner}${query}${hash}`;
 }
 
+/** Origem vista nesta aba, ainda sem cookie. Sobrevive à navegação do SPA. */
+let pendingOrigin: OriginRecord = {};
+
+export function notePendingOrigin(search: string, now = Date.now()): void {
+  pendingOrigin = nextOrigin(pendingOrigin, search, now);
+}
+
+export function rememberedFbclid(): string | null {
+  return pendingOrigin.fbclid?.value ?? readMerged().fbclid?.value ?? null;
+}
+
+export function discardOrigin(): void {
+  pendingOrigin = {};
+  writeCookie(null);
+  writeLocal(null);
+}
+
 export function resolveOrigin(search: string, now = Date.now()): FlatOrigin {
-  return flatOrigin(nextOrigin(readMerged(), search, now));
+  return flatOrigin(nextOrigin(mergeRecords(readMerged(), pendingOrigin), search, now));
 }
 
 export function clickParamFromSearch(search: string, key: ClickKey): string | null {
@@ -228,7 +250,8 @@ export function captureOrigin(search: string, now = Date.now()): void {
 
   const cookieSide = loadSide(readCookieRaw());
   const localSide = loadSide(readLocalRaw());
-  const next = nextOrigin(mergeRecords(cookieSide.record, localSide.record), search, now);
+  const next = nextOrigin(mergeRecords(mergeRecords(cookieSide.record, localSide.record), pendingOrigin), search, now);
+  pendingOrigin = next;
   const nextSer = isEmptyOrigin(next) ? null : serializeOrigin(next);
   if (cookieSide.ser === nextSer && localSide.ser === nextSer) return;
   writeCookie(nextSer);

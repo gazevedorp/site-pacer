@@ -10,9 +10,16 @@
  * Path=/. SameSite=Lax. Secure só em https.
  *
  * `_fbp` não é criado aqui. O pixel da Meta entra pelo GTM e grava esse cookie sozinho.
+ * Estes cookies só são gravados depois do aceite.
  */
 
-import { clickParamFromSearch, ORIGIN_MAX_AGE_SEC, originCookieAttributes } from "@/lib/attribution/origin";
+import { getConsent } from "@/lib/attribution/consent";
+import {
+  clickParamFromSearch,
+  ORIGIN_MAX_AGE_SEC,
+  originCookieAttributes,
+  rememberedFbclid,
+} from "@/lib/attribution/origin";
 import { createId } from "@/lib/randomId";
 
 export const FBC_COOKIE_NAME = "_fbc";
@@ -74,7 +81,8 @@ export function readFbp(): string | null {
   return value ? value : null;
 }
 
-export function ensureVisitorId(): string {
+export function ensureVisitorId(): string | null {
+  if (getConsent() !== "accepted") return null;
   const existing = readVisitorId();
   if (existing) return existing;
   const id = createId();
@@ -82,11 +90,16 @@ export function ensureVisitorId(): string {
   return id;
 }
 
+export function clearVisitorCookies(): void {
+  writeCookie(FBC_COOKIE_NAME, "", 0);
+  writeCookie(VISITOR_COOKIE_NAME, "", 0);
+}
+
 export function syncVisitorCookies(search: string, now = Date.now()): void {
-  if (!browserWindow()) return;
+  if (!browserWindow() || getConsent() !== "accepted") return;
   ensureVisitorId();
 
-  const fbclid = clickParamFromSearch(search, "fbclid");
+  const fbclid = clickParamFromSearch(search, "fbclid") ?? rememberedFbclid();
   if (!fbclid) return;
   const current = readFbc();
   if (!shouldReplaceFbc(current, fbclid)) return;
