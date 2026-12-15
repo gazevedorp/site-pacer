@@ -91,6 +91,7 @@ export function App() {
           style={{
             opacity: showSplash ? 0 : 1,
             transition: showSplash ? undefined : "opacity 0.5s ease",
+            paddingBottom: "var(--cookie-notice-height, 0px)",
           }}
         >
           <AppFloat />

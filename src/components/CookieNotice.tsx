@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from "react";
+import { useLayoutEffect, useRef, useSyncExternalStore } from "react";
 import { useLocation } from "react-router-dom";
 import { getConsent, publishConsent, subscribeConsent, writeConsent } from "@/lib/attribution/consent";
 import { captureOrigin, discardOrigin } from "@/lib/attribution/origin";
@@ -8,6 +8,25 @@ import { clearVisitorCookies, syncVisitorCookies } from "@/lib/attribution/visit
 export function CookieNotice() {
   const choice = useSyncExternalStore(subscribeConsent, getConsent, () => null);
   const { search } = useLocation();
+  const barRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const el = barRef.current;
+    if (!el) {
+      document.documentElement.style.removeProperty("--cookie-notice-height");
+      return;
+    }
+    const apply = () => {
+      document.documentElement.style.setProperty("--cookie-notice-height", `${el.offsetHeight}px`);
+    };
+    apply();
+    const observer = new ResizeObserver(apply);
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      document.documentElement.style.removeProperty("--cookie-notice-height");
+    };
+  }, [choice]);
 
   if (choice) return null;
 
@@ -28,6 +47,7 @@ export function CookieNotice() {
 
   return (
     <div
+      ref={barRef}
       data-cookie-notice
       role="dialog"
       aria-label="Aviso de cookies"
@@ -37,7 +57,7 @@ export function CookieNotice() {
         <p className="min-w-0 text-sm leading-relaxed text-white/90 md:flex-1">
           Usamos cookies para melhorar sua experiência de navegação. Você pode aceitar ou recusar o uso de cookies.
         </p>
-        <div className="grid w-full grid-cols-2 gap-2 md:flex md:w-auto md:shrink-0">
+        <div className="mx-auto grid w-full max-w-xs grid-cols-2 gap-2 md:mx-0 md:flex md:w-auto md:max-w-none md:shrink-0">
           <button
             type="button"
             data-cookie-reject
