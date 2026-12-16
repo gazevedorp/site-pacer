@@ -1,10 +1,13 @@
+import { useSyncExternalStore } from "react";
 import { motion } from "framer-motion";
 import { Link, useLocation } from "react-router-dom";
+import { getConsent, subscribeConsent } from "@/lib/attribution/consent";
 
 export function AppFloat() {
   const { pathname } = useLocation();
+  const consent = useSyncExternalStore(subscribeConsent, getConsent, () => null);
 
-  if (pathname === "/app") return null;
+  if (pathname === "/app" || consent === null) return null;
 
   return (
     <motion.div

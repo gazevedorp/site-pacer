@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { SplashScreen, shouldShowSplash } from "@/components/SplashScreen";
 import { AlertModal } from "@/components/AlertModal";
 import { AppFloat } from "@/components/AppFloat";
+import { CookieNotice } from "@/components/CookieNotice";
 import { Analytics } from "@/components/Analytics";
 import { CaptureOrigin } from "@/components/CaptureOrigin";
 import { PageShell } from "@/components/layout/PageShell";
@@ -90,9 +91,11 @@ export function App() {
           style={{
             opacity: showSplash ? 0 : 1,
             transition: showSplash ? undefined : "opacity 0.5s ease",
+            paddingBottom: "var(--cookie-notice-height, 0px)",
           }}
         >
           <AppFloat />
+          <CookieNotice />
           <AlertModal enabled={!showSplash} />
           <AppRoutes />
         </div>
