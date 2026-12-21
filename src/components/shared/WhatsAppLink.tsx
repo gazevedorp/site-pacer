@@ -8,7 +8,6 @@ import {
 } from "react";
 import {
   CENTRAL_WHATSAPP,
-  clearFiredWhatsAppGesture,
   commitWhatsAppLink,
   linkWhatsApp,
   prepareWhatsAppLink,
@@ -50,8 +49,7 @@ export function useWhatsAppAnchor(
     },
     onKeyDown: (event) => {
       if (event.key !== "Enter" || event.repeat) return;
-      clearFiredWhatsAppGesture(event.currentTarget);
-      event.currentTarget.href = commitWhatsAppLink(event.currentTarget, textoBase, phone);
+      event.currentTarget.href = prepareWhatsAppLink(event.currentTarget, textoBase, phone);
     },
     onClick: (event) => {
       if (event.button !== 0) return;

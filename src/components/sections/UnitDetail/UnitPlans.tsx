@@ -17,7 +17,9 @@ function PlanCard({
 }) {
   const reduced = useReducedMotion();
   const waNumber = unit.whatsapp ?? CENTRAL_WHATSAPP;
-  const waText = plan.whatsappText ?? "";
+  const waText =
+    plan.whatsappText?.trim() ||
+    `Olá! Tenho interesse no plano ${plan.name} da Pacer Academia.`;
 
   return (
     <motion.article

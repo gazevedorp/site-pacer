@@ -35,51 +35,55 @@ export function codigoAtendimento(): string {
 }
 
 export function linkWhatsApp(textoBase: string, phone = CENTRAL_WHATSAPP): string {
-  const texto = `${textoBase}\n\nCódigo: ${codigoAtendimento()}`;
+  const base = textoBase.trim();
+  const texto = base
+    ? `${base}\n\nCódigo: ${codigoAtendimento()}`
+    : `Código: ${codigoAtendimento()}`;
   return buildWhatsAppLink(texto, phone);
 }
 
-type WhatsAppGesture = { href: string; fired: boolean };
+type WhatsAppGesture = { href: string; textoBase: string; phone: string };
 
 const gestures = new WeakMap<HTMLAnchorElement, WhatsAppGesture>();
 
-/** Grava o href no pointerdown, antes do click que o GTM lê. Reusa o código do gesto. */
+function pendingGesture(
+  anchor: HTMLAnchorElement,
+  textoBase: string,
+  phone: string
+): WhatsAppGesture | undefined {
+  const current = gestures.get(anchor);
+  if (!current || current.textoBase !== textoBase || current.phone !== phone) return undefined;
+  return current;
+}
+
+/** Grava o href no pointerdown, antes do click que o GTM lê. Reusa o código do gesto ainda não consumido. */
 export function prepareWhatsAppLink(
   anchor: HTMLAnchorElement,
   textoBase: string,
   phone = CENTRAL_WHATSAPP
 ): string {
-  const current = gestures.get(anchor);
-  if (current && !current.fired) {
+  const current = pendingGesture(anchor, textoBase, phone);
+  if (current) {
     anchor.href = current.href;
     return current.href;
   }
   const href = linkWhatsApp(textoBase, phone);
-  gestures.set(anchor, { href, fired: false });
+  gestures.set(anchor, { href, textoBase, phone });
   anchor.href = href;
   return href;
 }
 
-/** Confirma o mesmo código do gesto no click. Gera um novo só se o gesto ainda não começou. */
+/** Consome o código do gesto. O clique seguinte, mesmo sem pointerdown, gera outro. */
 export function commitWhatsAppLink(
   anchor: HTMLAnchorElement,
   textoBase: string,
   phone = CENTRAL_WHATSAPP
 ): string {
-  const current = gestures.get(anchor);
-  if (current?.fired) {
-    anchor.href = current.href;
-    return current.href;
-  }
-  const href = current && !current.fired ? current.href : linkWhatsApp(textoBase, phone);
-  gestures.set(anchor, { href, fired: true });
+  const current = pendingGesture(anchor, textoBase, phone);
+  const href = current ? current.href : linkWhatsApp(textoBase, phone);
+  gestures.delete(anchor);
   anchor.href = href;
   return href;
-}
-
-export function clearFiredWhatsAppGesture(anchor: HTMLAnchorElement): void {
-  const current = gestures.get(anchor);
-  if (current?.fired) gestures.delete(anchor);
 }
 
 export function buildTelLink(raw: string): string {
