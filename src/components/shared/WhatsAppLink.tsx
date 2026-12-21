@@ -30,8 +30,9 @@ export interface WhatsAppAnchorProps {
 }
 
 /**
- * Href inicial válido (com um código) e, a cada gesto, um código novo no href
- * antes do GTM ler o click — o mesmo momento em que a matrícula grava o `mid`.
+ * Href inicial válido, sem evento no dataLayer. O código invisível do clique
+ * entra no href no pointerdown (ou no Enter); o `whatsapp_codigo` sai só no
+ * clique confirmado, com o mesmo `cod`, antes do GTM ler o click.
  */
 export function useWhatsAppAnchor(
   textoBase: string,
