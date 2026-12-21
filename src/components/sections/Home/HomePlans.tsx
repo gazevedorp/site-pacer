@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { WhatsAppLink } from "@/components/shared/WhatsAppLink";
+import { planWhatsAppText } from "@/lib/planWhatsAppText";
 import { CENTRAL_WHATSAPP } from "@/lib/whatsapp";
 import { usePlanosTerrestres } from "@/hooks/cms/usePlanos";
 import { CmsLoading } from "@/components/shared/CmsStates";
@@ -158,9 +159,7 @@ export function HomePlans() {
             aria-label="Opções de planos"
           >
             {plans.map((plan, idx) => {
-              const waText =
-                plan.whatsappText ??
-                `Olá! Tenho interesse no plano ${plan.name} da Pacer Academia.`;
+              const waText = planWhatsAppText(plan);
 
               return (
                 <motion.div
