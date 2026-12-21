@@ -2,7 +2,8 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { X, MapPin, MessageCircle, Instagram, Mail, Phone } from "lucide-react";
 import { useMemo } from "react";
 import { useUnidades } from "@/hooks/cms/useUnidades";
-import { getTrainerWhatsAppLink } from "@/lib/cms/trainerHelpers";
+import { TRAINER_WHATSAPP_TEXT } from "@/lib/cms/trainerHelpers";
+import { WhatsAppLink } from "@/components/shared/WhatsAppLink";
 import { buildTelLink } from "@/lib/whatsapp";
 import { isActiveUnit } from "@/lib/cms/mappers/unidade";
 import type { Personal } from "@/types/cms";
@@ -88,15 +89,14 @@ export function TrainerDetailModal({ trainer, onClose }: TrainerDetailModalProps
                       Contato
                     </p>
                     <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
-                      <a
-                        href={getTrainerWhatsAppLink(trainer)}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                      <WhatsAppLink
+                        textoBase={TRAINER_WHATSAPP_TEXT}
+                        phone={contact.whatsapp}
                         className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#25D366]/30 bg-[#25D366]/10 px-3 py-2.5 text-xs font-semibold text-[#128C7E]"
                       >
                         <MessageCircle className="h-4 w-4 shrink-0" aria-hidden />
                         WhatsApp
-                      </a>
+                      </WhatsAppLink>
                       <a
                         href={`https://instagram.com/${contact.instagram.replace(/^@/, "")}`}
                         target="_blank"

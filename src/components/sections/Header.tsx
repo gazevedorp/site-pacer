@@ -5,7 +5,8 @@ import { Menu, X } from "lucide-react";
 import { Link, NavLink } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { CENTRAL_WHATSAPP } from "@/lib/whatsapp";
+import { WhatsAppLink } from "@/components/shared/WhatsAppLink";
+import { CENTRAL_WHATSAPP, WHATSAPP_SITE_TEXT } from "@/lib/whatsapp";
 import { SCHEDULE_PAGE_ENABLED } from "@/config/features";
 
 const navLinks = [
@@ -85,13 +86,9 @@ export function Header() {
           <Button variant="ghost" size="sm" asChild>
             <Link to="/area-do-aluno">Área do aluno</Link>
           </Button>
-          <a
-            href={`https://wa.me/${CENTRAL_WHATSAPP}`}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+          <WhatsAppLink textoBase={WHATSAPP_SITE_TEXT} phone={CENTRAL_WHATSAPP}>
             <Button size="sm">#pacernoseuritmo</Button>
-          </a>
+          </WhatsAppLink>
         </div>
 
         {/* Mobile toggle */}
@@ -159,13 +156,9 @@ export function Header() {
                     Área do aluno
                   </Link>
                 </Button>
-                <a
-                  href={`https://wa.me/${CENTRAL_WHATSAPP}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
+                <WhatsAppLink textoBase={WHATSAPP_SITE_TEXT} phone={CENTRAL_WHATSAPP}>
                   <Button size="sm">#pacernoseuritmo</Button>
-                </a>
+                </WhatsAppLink>
               </div>
             </nav>
           </motion.div>

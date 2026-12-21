@@ -3,14 +3,16 @@ import { motion, AnimatePresence, useInView, useReducedMotion } from "framer-mot
 import { MapPin, Clock, ChevronRight, MessageCircle } from "lucide-react";
 import { ImagesSlider } from "@/components/ui/images-slider";
 import { PageBreadcrumb } from "@/components/shared/PageBreadcrumb";
+import { WhatsAppLink } from "@/components/shared/WhatsAppLink";
 import type { Unidade } from "@/types/cms";
 
 interface UnitHeroProps {
   unit: Unidade;
-  whatsappHref: string;
+  whatsappText: string;
+  whatsappPhone: string;
 }
 
-export function UnitHero({ unit, whatsappHref }: UnitHeroProps) {
+export function UnitHero({ unit, whatsappText, whatsappPhone }: UnitHeroProps) {
   const reduced = useReducedMotion();
   const heroRef = useRef<HTMLElement>(null);
   const heroInView = useInView(heroRef, { margin: "-80px 0px 0px 0px" });
@@ -88,16 +90,15 @@ export function UnitHero({ unit, whatsappHref }: UnitHeroProps) {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.6, delay: 0.28, ease: [0.22, 1, 0.36, 1] }}
                 >
-                  <a
-                    href={whatsappHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                  <WhatsAppLink
+                    textoBase={whatsappText}
+                    phone={whatsappPhone}
                     className="inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-bold text-black shadow-lg shadow-primary/30 transition-all hover:-translate-y-0.5 hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-black"
                   >
                     <MessageCircle className="h-4 w-4" aria-hidden />
                     Matricule-se agora
                     <ChevronRight className="h-4 w-4" aria-hidden />
-                  </a>
+                  </WhatsAppLink>
                   <a
                     href="#planos"
                     className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-6 py-3 text-sm font-semibold text-white backdrop-blur-sm transition-all hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
@@ -121,15 +122,14 @@ export function UnitHero({ unit, whatsappHref }: UnitHeroProps) {
             exit={{ opacity: 0, y: 24 }}
             transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
           >
-            <a
-              href={whatsappHref}
-              target="_blank"
-              rel="noopener noreferrer"
+            <WhatsAppLink
+              textoBase={whatsappText}
+              phone={whatsappPhone}
               className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3.5 text-sm font-bold text-black shadow-xl shadow-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-black"
             >
               <MessageCircle className="h-5 w-5" aria-hidden />
               Matricule-se
-            </a>
+            </WhatsAppLink>
           </motion.div>
         )}
       </AnimatePresence>

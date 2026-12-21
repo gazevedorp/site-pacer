@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { Mail, MessageCircle } from "lucide-react";
-import { CENTRAL_WHATSAPP } from "@/lib/whatsapp";
+import { WhatsAppLink } from "@/components/shared/WhatsAppLink";
+import { CENTRAL_WHATSAPP, WHATSAPP_SITE_TEXT } from "@/lib/whatsapp";
 import { SCHEDULE_PAGE_ENABLED } from "@/config/features";
 
 const footerLinks = {
@@ -48,14 +49,13 @@ export function Footer() {
               </p>
               <p className="flex items-center gap-2 text-sm text-muted-foreground">
                 <MessageCircle className="h-3.5 w-3.5 shrink-0 text-primary/60" aria-hidden />
-                <a
-                  href={`https://wa.me/${CENTRAL_WHATSAPP}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <WhatsAppLink
+                  textoBase={WHATSAPP_SITE_TEXT}
+                  phone={CENTRAL_WHATSAPP}
                   className="transition-colors hover:text-foreground"
                 >
                   (16) 95782-0040
-                </a>
+                </WhatsAppLink>
               </p>
             </div>
           </div>

@@ -1,7 +1,8 @@
 import { Check, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AnimatedSection, StaggerContainer, StaggerItem } from "@/components/ui/animated";
-import { CENTRAL_WHATSAPP } from "@/lib/whatsapp";
+import { WhatsAppLink } from "@/components/shared/WhatsAppLink";
+import { CENTRAL_WHATSAPP, WHATSAPP_SITE_TEXT } from "@/lib/whatsapp";
 
 const benefits = [
   "Musculação e cardio com equipamentos de alto padrão",
@@ -54,10 +55,10 @@ export function Pricing() {
                 className="w-52 justify-center"
                 asChild
               >
-                <a href={`https://wa.me/${CENTRAL_WHATSAPP}`} target="_blank" rel="noopener noreferrer">
+                <WhatsAppLink textoBase={WHATSAPP_SITE_TEXT} phone={CENTRAL_WHATSAPP}>
                   <MessageCircle className="h-4 w-4" />
                   Falar no WhatsApp
-                </a>
+                </WhatsAppLink>
               </Button>
             </div>
           </AnimatedSection>
