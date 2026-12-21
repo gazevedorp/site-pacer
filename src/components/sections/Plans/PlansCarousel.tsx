@@ -21,6 +21,7 @@ function toPlanCardData(plan: Plano): PlanCardData {
     notIncluded: plan.notIncluded,
     highlighted: plan.highlighted,
     badge: plan.badge,
+    slug: plan.slug,
     whatsappText: plan.whatsappText,
     unitsLabel: plan.unitsLabel,
   };

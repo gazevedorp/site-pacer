@@ -2,6 +2,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { CheckCircle2, MessageCircle, Star } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { WhatsAppLink } from "@/components/shared/WhatsAppLink";
+import { planWhatsAppText } from "@/lib/planWhatsAppText";
 import { CENTRAL_WHATSAPP } from "@/lib/whatsapp";
 import type { Plano, Unidade } from "@/types/cms";
 import { UnitSection } from "@/components/sections/UnitDetail/UnitSection";
@@ -17,9 +18,7 @@ function PlanCard({
 }) {
   const reduced = useReducedMotion();
   const waNumber = unit.whatsapp ?? CENTRAL_WHATSAPP;
-  const waText =
-    plan.whatsappText?.trim() ||
-    `Olá! Tenho interesse no plano ${plan.name} da Pacer Academia.`;
+  const waText = planWhatsAppText(plan);
 
   return (
     <motion.article
