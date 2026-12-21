@@ -2,7 +2,8 @@ import { Mail, MapPin, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AnimatedSection } from "@/components/ui/animated";
 import { ParallaxLayer } from "@/components/ui/parallax-layer";
-import { CENTRAL_WHATSAPP } from "@/lib/whatsapp";
+import { WhatsAppLink } from "@/components/shared/WhatsAppLink";
+import { CENTRAL_WHATSAPP, WHATSAPP_SITE_TEXT } from "@/lib/whatsapp";
 
 export function CTA() {
   return (
@@ -35,10 +36,10 @@ export function CTA() {
               style={{ backgroundColor: "#25D366", color: "#fff" }}
               asChild
             >
-              <a href={`https://wa.me/${CENTRAL_WHATSAPP}`} target="_blank" rel="noopener noreferrer">
+              <WhatsAppLink textoBase={WHATSAPP_SITE_TEXT} phone={CENTRAL_WHATSAPP}>
                 <MessageCircle className="h-4 w-4" />
                 Falar pelo WhatsApp
-              </a>
+              </WhatsAppLink>
             </Button>
             <Button variant="outline" size="lg" asChild>
               <a href="mailto:sac@paceracademia.com.br">

@@ -1,5 +1,8 @@
 import { CENTRAL_WHATSAPP, buildWhatsAppLink } from "@/lib/whatsapp";
 
+export const CONTACT_WHATSAPP_TEXT =
+  "Olá! Gostaria de mais informações sobre a Pacer Academia.";
+
 // ─── Types ─────────────────────────────────────────────────────────────────────
 
 export interface ContactChannel {
@@ -45,7 +48,8 @@ export const contactChannels: ContactChannel[] = [
     icon: "MessageCircle",
     label: "WhatsApp",
     value: "(16) 95782-0040",
-    href: buildWhatsAppLink("Olá! Gostaria de mais informações sobre a Pacer Academia.", CENTRAL_WHATSAPP),
+    // Não é o href clicado. ContactInfo troca por linkWhatsApp e renova o código no clique.
+    href: buildWhatsAppLink(CONTACT_WHATSAPP_TEXT, CENTRAL_WHATSAPP),
     description: "Atendimento rápido, seg–sex 8h–18h.",
   },
   {

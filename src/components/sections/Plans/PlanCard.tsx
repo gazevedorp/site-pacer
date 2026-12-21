@@ -1,6 +1,7 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { Check, X, MessageCircle, Star, MapPin } from "lucide-react";
-import { buildWhatsAppLink } from "@/lib/whatsapp";
+import { WhatsAppLink } from "@/components/shared/WhatsAppLink";
+import { CENTRAL_WHATSAPP } from "@/lib/whatsapp";
 import { cn } from "@/lib/utils";
 
 export interface PlanCardData {
@@ -96,10 +97,9 @@ export function PlanCard({ plan, index, variant = "default" }: PlanCardProps) {
       </ul>
 
       <div className="mt-auto">
-        <a
-          href={buildWhatsAppLink(plan.whatsappText)}
-          target="_blank"
-          rel="noopener noreferrer"
+        <WhatsAppLink
+          textoBase={plan.whatsappText}
+          phone={CENTRAL_WHATSAPP}
           className={cn(
             "flex w-full items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold transition-all duration-200",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
@@ -111,7 +111,7 @@ export function PlanCard({ plan, index, variant = "default" }: PlanCardProps) {
         >
           <MessageCircle className="h-4 w-4" aria-hidden />
           {isSecondary ? "Consultar disponibilidade" : "Quero este plano"}
-        </a>
+        </WhatsAppLink>
       </div>
     </motion.div>
   );

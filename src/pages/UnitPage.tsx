@@ -10,7 +10,8 @@ import { AnimatedSection, StaggerContainer, StaggerItem } from "@/components/ui/
 import { getUnitBySlug, getOtherUnits } from "@/data/units";
 import { modalities } from "@/data/modalities";
 import { getModalityIcon } from "@/lib/cms/iconMap";
-import { CENTRAL_WHATSAPP } from "@/lib/whatsapp";
+import { WhatsAppLink } from "@/components/shared/WhatsAppLink";
+import { CENTRAL_WHATSAPP, WHATSAPP_SITE_TEXT } from "@/lib/whatsapp";
 
 function mapsSearchUrl(query: string): string {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
@@ -145,14 +146,10 @@ export function UnitPage() {
                       style={{ backgroundColor: "#25D366", color: "#fff" }}
                       asChild
                     >
-                      <a
-                        href={`https://wa.me/${CENTRAL_WHATSAPP}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
+                      <WhatsAppLink textoBase={WHATSAPP_SITE_TEXT} phone={CENTRAL_WHATSAPP}>
                         <MessageCircle className="h-4 w-4" />
                         Falar pelo WhatsApp
-                      </a>
+                      </WhatsAppLink>
                     </Button>
                     <Button variant="outline" size="lg" className="flex-1" asChild>
                       <a href="mailto:sac@paceracademia.com.br">

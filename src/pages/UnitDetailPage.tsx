@@ -4,7 +4,7 @@ import { useSeoMeta } from "@/hooks/useSeoMeta";
 import { useUnidade } from "@/hooks/cms/useUnidades";
 import { useModalidades } from "@/hooks/cms/useModalidades";
 import { usePlanosUnidade } from "@/hooks/cms/usePlanos";
-import { buildWhatsAppLink, CENTRAL_WHATSAPP } from "@/lib/whatsapp";
+import { CENTRAL_WHATSAPP } from "@/lib/whatsapp";
 import { SITE_URL } from "@/config/site";
 import { UnitHero } from "@/components/sections/UnitDetail/UnitHero";
 import { UnitAmenities } from "@/components/sections/UnitDetail/UnitAmenities";
@@ -80,14 +80,11 @@ export default function UnitDetailPage() {
   if (!unit) return null;
 
   const waNumber = unit.whatsapp ?? CENTRAL_WHATSAPP;
-  const whatsappHref = buildWhatsAppLink(
-    `Olá! Tenho interesse em me matricular na Pacer Academia ${unit.name}. Poderia me informar sobre os planos disponíveis?`,
-    waNumber
-  );
+  const whatsappText = `Olá! Tenho interesse em me matricular na Pacer Academia ${unit.name}. Poderia me informar sobre os planos disponíveis?`;
 
   return (
     <main>
-      <UnitHero unit={unit} whatsappHref={whatsappHref} />
+      <UnitHero unit={unit} whatsappText={whatsappText} whatsappPhone={waNumber} />
       <UnitAmenities facilidades={unit.facilidades} />
       <UnitGallery slug={unit.slug} unitName={unit.name} />
       <UnitModalities modalidades={unitModalities} />

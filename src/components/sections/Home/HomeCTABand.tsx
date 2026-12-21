@@ -2,11 +2,10 @@ import { motion, useReducedMotion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { MessageCircle, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { WhatsAppLink } from "@/components/shared/WhatsAppLink";
 import { CENTRAL_WHATSAPP } from "@/lib/whatsapp";
 
-const waLink = `https://wa.me/${CENTRAL_WHATSAPP}?text=${encodeURIComponent(
-  "Olá! Gostaria de conhecer os planos da Pacer Academia."
-)}`;
+const HOME_CTA_WHATSAPP_TEXT = "Olá! Gostaria de conhecer os planos da Pacer Academia.";
 
 export function HomeCTABand() {
   const reduced = useReducedMotion();
@@ -91,10 +90,10 @@ export function HomeCTABand() {
               style={{ backgroundColor: "#25D366", color: "#fff" }}
               asChild
             >
-              <a href={waLink} target="_blank" rel="noopener noreferrer">
+              <WhatsAppLink textoBase={HOME_CTA_WHATSAPP_TEXT} phone={CENTRAL_WHATSAPP}>
                 <MessageCircle className="h-4 w-4" />
                 Fale com a gente pelo WhatsApp
-              </a>
+              </WhatsAppLink>
             </Button>
             <p className="text-xs text-white/60">Fale conosco e tire suas dúvidas!</p>
           </div>

@@ -1,7 +1,8 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { CheckCircle2, MessageCircle, Star } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { buildWhatsAppLink, CENTRAL_WHATSAPP } from "@/lib/whatsapp";
+import { WhatsAppLink } from "@/components/shared/WhatsAppLink";
+import { CENTRAL_WHATSAPP } from "@/lib/whatsapp";
 import type { Plano, Unidade } from "@/types/cms";
 import { UnitSection } from "@/components/sections/UnitDetail/UnitSection";
 
@@ -16,7 +17,7 @@ function PlanCard({
 }) {
   const reduced = useReducedMotion();
   const waNumber = unit.whatsapp ?? CENTRAL_WHATSAPP;
-  const waHref = buildWhatsAppLink(plan.whatsappText ?? "", waNumber);
+  const waText = plan.whatsappText ?? "";
 
   return (
     <motion.article
@@ -88,10 +89,9 @@ function PlanCard({
         ))}
       </ul>
 
-      <a
-        href={waHref}
-        target="_blank"
-        rel="noopener noreferrer"
+      <WhatsAppLink
+        textoBase={waText}
+        phone={waNumber}
         className={cn(
           "inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-bold transition-all hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
           plan.highlighted
@@ -101,7 +101,7 @@ function PlanCard({
       >
         <MessageCircle className="h-4 w-4" aria-hidden />
         Quero este plano
-      </a>
+      </WhatsAppLink>
     </motion.article>
   );
 }

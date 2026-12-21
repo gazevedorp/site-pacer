@@ -8,7 +8,9 @@ import {
   type LucideProps,
 } from "lucide-react";
 import type { ElementType } from "react";
-import { contactChannels, businessHours } from "@/data/contact";
+import { contactChannels, businessHours, CONTACT_WHATSAPP_TEXT } from "@/data/contact";
+import { CENTRAL_WHATSAPP } from "@/lib/whatsapp";
+import { useWhatsAppAnchor } from "@/components/shared/WhatsAppLink";
 import { cn } from "@/lib/utils";
 
 // ─── Icon map ─────────────────────────────────────────────────────────────────
@@ -25,18 +27,26 @@ const iconMap: Record<string, ElementType<LucideProps>> = {
 function ChannelCard({
   channel,
   index,
+  linkProps,
 }: {
   channel: (typeof contactChannels)[number];
   index: number;
+  linkProps?: ReturnType<typeof useWhatsAppAnchor>;
 }) {
   const reduced = useReducedMotion();
   const Icon = iconMap[channel.icon] ?? Mail;
+  const href = linkProps?.href ?? channel.href;
 
   return (
     <motion.a
-      href={channel.href}
-      target={channel.href.startsWith("http") ? "_blank" : undefined}
-      rel={channel.href.startsWith("http") ? "noopener noreferrer" : undefined}
+      href={href}
+      target={linkProps?.target ?? (href.startsWith("http") ? "_blank" : undefined)}
+      rel={linkProps?.rel ?? (href.startsWith("http") ? "noopener noreferrer" : undefined)}
+      onPointerDown={linkProps?.onPointerDown}
+      onKeyDown={linkProps?.onKeyDown}
+      onClick={linkProps?.onClick}
+      onAuxClick={linkProps?.onAuxClick}
+      onContextMenu={linkProps?.onContextMenu}
       initial={reduced ? false : { opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-5%" }}
@@ -75,6 +85,17 @@ function ChannelCard({
   );
 }
 
+function WhatsAppChannelCard({
+  channel,
+  index,
+}: {
+  channel: (typeof contactChannels)[number];
+  index: number;
+}) {
+  const wa = useWhatsAppAnchor(CONTACT_WHATSAPP_TEXT, CENTRAL_WHATSAPP);
+  return <ChannelCard channel={channel} index={index} linkProps={wa} />;
+}
+
 // ─── Section ──────────────────────────────────────────────────────────────────
 
 export function ContactInfo() {
@@ -106,7 +127,11 @@ export function ContactInfo() {
           >
             {contactChannels.map((ch, i) => (
               <div key={ch.id} role="listitem">
-                <ChannelCard channel={ch} index={i} />
+                {ch.id === "whatsapp" ? (
+                  <WhatsAppChannelCard channel={ch} index={i} />
+                ) : (
+                  <ChannelCard channel={ch} index={i} />
+                )}
               </div>
             ))}
           </div>

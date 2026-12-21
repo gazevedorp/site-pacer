@@ -12,7 +12,8 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import { buildWhatsAppLink, CENTRAL_WHATSAPP } from "@/lib/whatsapp";
+import { WhatsAppLink } from "@/components/shared/WhatsAppLink";
+import { CENTRAL_WHATSAPP } from "@/lib/whatsapp";
 import { usePlanosTerrestres } from "@/hooks/cms/usePlanos";
 import { CmsLoading } from "@/components/shared/CmsStates";
 import {
@@ -157,11 +158,9 @@ export function HomePlans() {
             aria-label="Opções de planos"
           >
             {plans.map((plan, idx) => {
-              const waLink = buildWhatsAppLink(
+              const waText =
                 plan.whatsappText ??
-                  `Olá! Tenho interesse no plano ${plan.name} da Pacer Academia.`,
-                CENTRAL_WHATSAPP
-              );
+                `Olá! Tenho interesse no plano ${plan.name} da Pacer Academia.`;
 
               return (
                 <motion.div
@@ -231,10 +230,10 @@ export function HomePlans() {
                     className="mt-8 w-full justify-center gap-2"
                     asChild
                   >
-                    <a href={waLink} target="_blank" rel="noopener noreferrer">
+                    <WhatsAppLink textoBase={waText} phone={CENTRAL_WHATSAPP}>
                       <MessageCircle className="h-4 w-4" />
                       Quero este plano
-                    </a>
+                    </WhatsAppLink>
                   </Button>
                 </motion.div>
               );
