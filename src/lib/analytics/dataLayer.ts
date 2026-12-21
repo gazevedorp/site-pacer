@@ -2,10 +2,22 @@ import { createId } from "@/lib/randomId";
 
 type DataLayerPayload = { event: string; event_id: string } & Record<string, unknown>;
 
-function pushDataLayer(payload: DataLayerPayload): void {
+function ensureDataLayer(): unknown[] {
   const win = window as Window & { dataLayer?: unknown[] };
   if (!Array.isArray(win.dataLayer)) win.dataLayer = [];
-  win.dataLayer.push(payload);
+  return win.dataLayer;
+}
+
+function pushDataLayer(payload: DataLayerPayload): void {
+  ensureDataLayer().push(payload);
+}
+
+/** Código de atendimento gravado no href do clique no WhatsApp. */
+export function trackWhatsAppCodigo(codigoAtendimento: string): void {
+  ensureDataLayer().push({
+    event: "whatsapp_codigo",
+    codigo_atendimento: codigoAtendimento,
+  });
 }
 
 export function trackViewAreaAluno(): void {
