@@ -32,10 +32,20 @@ export function buildWhatsAppLink(
   return `https://wa.me/${normalizeWhatsAppNumber(number)}?text=${encodeURIComponent(text)}`;
 }
 
-/** Código de 5 caracteres e a mesma sequência em marcas invisíveis (`\u2063`…`\u2063`). */
+/**
+ * Código de 5 caracteres. No iPhone/iPad/Mac o WhatsApp apaga as marcas
+ * invisíveis, então o código vai visível no fim (`\n\nCódigo: XXXXX`).
+ * Nos demais dispositivos (e sem `navigator`) permanece `\u2063`…`\u2063`.
+ */
 export function codigoInvisivel(): { cod: string; texto: string } {
   const r = crypto.getRandomValues(new Uint8Array(5));
   const cod = Array.from(r, (n) => CODIGO_ALFABETO[n % CODIGO_ALFABETO.length]);
+  if (
+    typeof navigator !== "undefined" &&
+    /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)
+  ) {
+    return { cod: cod.join(""), texto: "\n\nCódigo: " + cod.join("") };
+  }
   const marcas = cod
     .map((c) => {
       const i = CODIGO_ALFABETO.indexOf(c);
@@ -53,15 +63,17 @@ type WhatsAppGesture = { href: string; cod: string; textoBase: string; phone: st
 
 function createWhatsAppGesture(textoBase: string, phone: string): WhatsAppGesture {
   const { cod, texto } = codigoInvisivel();
+  const base = textoBase.trim();
+  const sufixo = base === "" && texto.startsWith("\n\n") ? texto.slice(2) : texto;
   return {
-    href: buildWhatsAppLink(textoBase.trim() + texto, phone),
+    href: buildWhatsAppLink(base + sufixo, phone),
     cod,
     textoBase,
     phone,
   };
 }
 
-/** Href válido com o código invisível no fim do texto. Não envia nada ao dataLayer. */
+/** Href válido com o código de atendimento no fim do texto. Não envia nada ao dataLayer. */
 export function linkWhatsApp(textoBase: string, phone = CENTRAL_WHATSAPP): string {
   return createWhatsAppGesture(textoBase, phone).href;
 }
